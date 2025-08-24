@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISC-V Virtual Memory Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-microchip"></i> RISC-V Virtual Memory Simulator</h1>
+                <p>Interactive simulation and visualization of virtual memory operations</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Control Panel -->
+            <section class="control-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-cogs"></i> Simulation Controls</h2>
+                </div>
+                
+                <div class="control-grid">
+                    <!-- Input Section -->
+                    <div class="input-section">
+                        <h3>Input</h3>
+                        
+                        <div class="input-group">
+                            <label for="input-type">Input Type:</label>
+                            <select id="input-type" class="form-control">
+                                <option value="address">Single Virtual Address</option>
+                                <option value="trace">Instruction Trace</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group" id="address-input">
+                            <label for="virtual-address">Virtual Address:</label>
+                            <input type="text" id="virtual-address" class="form-control" placeholder="0x1000" value="0x1000">
+                        </div>
+                        
+                        <div class="input-group hidden" id="trace-input">
+                            <label for="instruction-trace">Instruction Trace:</label>
+                            <textarea id="instruction-trace" class="form-control" rows="5" placeholder="lw t0, 0(sp)&#10;sw t1, 4(sp)&#10;lw t2, 8(sp)"></textarea>
+                            <button id="load-sample" class="btn btn-secondary">Load Sample Trace</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Configuration Section -->
+                    <div class="config-section">
+                        <h3>Configuration</h3>
+                        
+                        <div class="input-group">
+                            <label for="tlb-size">TLB Size:</label>
+                            <select id="tlb-size" class="form-control">
+                                <option value="4">4 entries</option>
+                                <option value="8">8 entries</option>
+                                <option value="16" selected>16 entries</option>
+                                <option value="32">32 entries</option>
+                                <option value="64">64 entries</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="replacement-policy">Replacement Policy:</label>
+                            <select id="replacement-policy" class="form-control">
+                                <option value="LRU" selected>LRU (Least Recently Used)</option>
+                                <option value="FIFO">FIFO (First In, First Out)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enable-tlb" checked>
+                                <span class="checkmark"></span>
+                                Enable TLB
+                            </label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enable-page-faults" checked>
+                                <span class="checkmark"></span>
+                                Enable Page Fault Handling
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Section -->
+                    <div class="action-section">
+                        <h3>Actions</h3>
+                        
+                        <button id="run-simulation" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Run Simulation
+                        </button>
+                        
+                        <button id="reset-simulator" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        
+                        <button id="step-through" class="btn btn-outline">
+                            <i class="fas fa-step-forward"></i> Step Through
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <div class="panel-header">
+                    <h2><i class="fas fa-chart-bar"></i> Simulation Results</h2>
+                </div>
+                
+                <div class="results-grid">
+                    <!-- Performance Metrics -->
+                    <div class="metrics-panel">
+                        <h3>Performance Metrics</h3>
+                        <div class="metrics-grid" id="performance-metrics">
+                            <div class="metric-card">
+                                <div class="metric-value" id="tlb-hit-rate">0%</div>
+                                <div class="metric-label">TLB Hit Rate</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="page-fault-rate">0%</div>
+                                <div class="metric-label">Page Fault Rate</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="total-accesses">0</div>
+                                <div class="metric-label">Total Accesses</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="successful-translations">0</div>
+                                <div class="metric-label">Successful Translations</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Animation Canvas -->
+                    <div class="animation-panel">
+                        <h3>Memory Operation Animation</h3>
+                        <div class="canvas-container">
+                            <canvas id="animation-canvas" width="800" height="400"></canvas>
+                        </div>
+                        <div class="animation-controls">
+                            <button id="play-animation" class="btn btn-primary">
+                                <i class="fas fa-play"></i> Play
+                            </button>
+                            <button id="pause-animation" class="btn btn-secondary">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button id="reset-animation" class="btn btn-outline">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Detailed Results -->
+                <div class="detailed-results">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="translation">Address Translation</button>
+                        <button class="tab-btn" data-tab="tlb">TLB State</button>
+                        <button class="tab-btn" data-tab="page-table">Page Table</button>
+                        <button class="tab-btn" data-tab="trace">Instruction Trace</button>
+                        <button class="tab-btn" data-tab="multi-process">Multi-Process</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="translation-tab" class="tab-pane active">
+                            <div class="translation-details" id="translation-details">
+                                <p class="placeholder-text">Run a simulation to see address translation details...</p>
+                            </div>
+                        </div>
+                        
+                        <div id="tlb-tab" class="tab-pane">
+                            <div class="tlb-details" id="tlb-details">
+                                <p class="placeholder-text">Run a simulation to see TLB state...</p>
+                            </div>
+                        </div>
+                        
+                        <div id="page-table-tab" class="tab-pane">
+                            <div class="page-table-details" id="page-table-details">
+                                <p class="placeholder-text">Run a simulation to see page table state...</p>
+                            </div>
+                        </div>
+                        
+                        <div id="trace-tab" class="tab-pane">
+                            <div class="trace-details" id="trace-details">
+                                <p class="placeholder-text">Run a simulation to see instruction trace results...</p>
+                            </div>
+                        </div>
+                        
+                        <div id="multi-process-tab" class="tab-pane">
+                            <div class="multi-process-details" id="multi-process-details">
+                                <div class="process-controls">
+                                    <h3>Process Management</h3>
+                                    <div class="process-actions">
+                                        <button id="create-process" class="btn btn-primary">
+                                            <i class="fas fa-plus"></i> Create Process
+                                        </button>
+                                        <button id="terminate-process" class="btn btn-danger">
+                                            <i class="fas fa-trash"></i> Terminate Process
+                                        </button>
+                                        <button id="refresh-processes" class="btn btn-secondary">
+                                            <i class="fas fa-sync"></i> Refresh
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="process-simulation">
+                                        <h4>Process Memory Access</h4>
+                                        <div class="input-group">
+                                            <label for="process-id">Process ID:</label>
+                                            <select id="process-id" class="form-control">
+                                                <option value="">Select Process</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group">
+                                            <label for="process-virtual-address">Virtual Address:</label>
+                                            <input type="text" id="process-virtual-address" class="form-control" placeholder="0x1000" value="0x1000">
+                                        </div>
+                                        <button id="simulate-process-access" class="btn btn-primary">
+                                            <i class="fas fa-play"></i> Simulate Access
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="process-overview">
+                                    <h3>Process Overview</h3>
+                                    <div id="processes-list" class="processes-list">
+                                        <p class="placeholder-text">No processes created yet. Create a process to start...</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="physical-memory-overview">
+                                    <h3>Physical Memory Overview</h3>
+                                    <div id="physical-memory-stats" class="memory-stats">
+                                        <p class="placeholder-text">Physical memory statistics will appear here...</p>
+                                    </div>
+                                    <div id="physical-memory-map" class="memory-map">
+                                        <p class="placeholder-text">Physical memory map will appear here...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 RISC-V Virtual Memory Simulator. Educational tool for understanding virtual memory concepts.</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Running simulation...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/process-manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/process-animation.js') }}"></script>
+</body>
+</html>
