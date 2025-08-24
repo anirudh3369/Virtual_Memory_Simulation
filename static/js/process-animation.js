@@ -228,14 +228,14 @@ class MultiProcessAnimationController {
         this.ctx.textAlign = 'left';
         
         this.ctx.fillText('Memory Statistics:', startX, startY);
-        this.ctx.fillText('•   Total Physical Memory: 4MB (1024 pages)', startX, startY + 75); // Reduced spacing
-        this.ctx.fillText('• Page Size: 4KB', startX, startY + 45); // Reduced spacing
-        this.ctx.fillText('• Virtual Address Space: 4GB per process', startX, startY + 65); // Reduced spacing
-        this.ctx.fillText('• TLB Size: 16 entries', startX, startY + 85); // Reduced spacing
-        this.ctx.fillText('• Memory Management: Paging with TLB optimization', startX, startY + 105); // Reduced spacing
-        this.ctx.fillText('• Process Isolation: Virtual memory protection', startX, startY + 125); // Reduced spacing
-        this.ctx.fillText('• Page Replacement: LRU algorithm', startX, startY + 145); // Reduced spacing
-        this.ctx.fillText('• Memory Fragmentation: External fragmentation minimized', startX, startY + 165); // Reduced spacing
+        this.ctx.fillText('• Total Physical Memory: 4MB (1024 pages)', startX, startY + 25); // Fixed spacing
+        this.ctx.fillText('• Page Size: 4KB', startX, startY + 45); // Fixed spacing
+        this.ctx.fillText('• Virtual Address Space: 4GB per process', startX, startY + 65); // Fixed spacing
+        this.ctx.fillText('• TLB Size: 16 entries', startX, startY + 85); // Fixed spacing
+        this.ctx.fillText('• Memory Management: Paging with TLB optimization', startX, startY + 105); // Fixed spacing
+        this.ctx.fillText('• Process Isolation: Virtual memory protection', startX, startY + 125); // Fixed spacing
+        this.ctx.fillText('• Page Replacement: LRU algorithm', startX, startY + 145); // Fixed spacing
+        this.ctx.fillText('• Memory Fragmentation: External fragmentation minimized', startX, startY + 165); // Fixed spacing
     }
     
     prepareAnimationSequence() {
@@ -423,8 +423,9 @@ class MultiProcessAnimationController {
         this.ctx.fillText(`PID: ${data.pid} - ${data.name}`, data.x + 8, data.y + 18);
         this.ctx.fillText(`Memory: ${data.memoryUsage} pages (${data.memoryUsage * 4}KB)`, data.x + 8, data.y + 35);
         
-        // Move the message to avoid overlapping with the Virtual Memory area
-        this.drawMessage(`Created Process ${data.pid}`, data.x + 100, data.y - 15, this.colors.success);
+        // Position the message properly between the process card and the area title
+        const messageY = data.y - 15; // Position closer to the process card
+        this.drawMessage(`Created Process ${data.pid}`, data.x + 100, messageY, this.colors.success);
     }
     
     animateVirtualMemoryAllocationDetailed(data) {
@@ -469,8 +470,9 @@ class MultiProcessAnimationController {
         this.ctx.fillText('C', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 1), vmY + 22);
         this.ctx.fillText('D', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 2) + 2 + (dataSeg * 1), vmY + 22);
         
-        // Move the message to avoid overlapping
-        this.drawMessage(`VM: ${data.pages} pages`, vmX + 90, vmY - 15, this.colors.success);
+        // Position the message properly between the VM card and the area title
+        const messageY = vmY - 15; // Position closer to the VM card
+        this.drawMessage(`VM: ${data.pages} pages`, vmX + 90, messageY, this.colors.success);
     }
     
     animatePhysicalMemoryAllocationDetailed(data) {
@@ -498,10 +500,13 @@ class MultiProcessAnimationController {
             }
         }
         
+        // Position the message to avoid overlapping with the "Physical Memory Management" heading
+        // The heading is at area.y + 25, so place the message below it but above the memory grid
+        const messageY = area.y + 45; // Position below the heading but above the memory grid
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '12px Inter'; // Reduced from 12px to match
+        this.ctx.font = '12px Inter';
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`PM: ${data.pages} pages allocated`, startX, startY - 35); // Moved up to avoid overlap
+        this.ctx.fillText(`PM: ${data.pages} pages allocated`, startX, messageY);
     }
     
     animateProcessExecutionDetailed(data) {
@@ -509,43 +514,43 @@ class MultiProcessAnimationController {
         const execY = data.y;
         
         this.ctx.strokeStyle = data.color;
-        this.ctx.lineWidth = 2; // Reduced from 3 to 2
+        this.ctx.lineWidth = 2;
         this.ctx.beginPath();
         this.ctx.moveTo(execX, execY);
-        this.ctx.lineTo(execX + 200, execY); // Reduced from 220 to 200
+        this.ctx.lineTo(execX + 200, execY);
         this.ctx.stroke();
         
         const steps = ['Start', 'Memory Access', 'TLB Lookup', 'Page Walk', 'Physical Access'];
         steps.forEach((step, index) => {
-            const stepX = execX + (index * 40); // Reduced from 44 to 40
+            const stepX = execX + (index * 40);
             this.ctx.fillStyle = data.color;
             this.ctx.beginPath();
-            this.ctx.arc(stepX, execY, 4, 0, 2 * Math.PI); // Reduced from 5 to 4
+            this.ctx.arc(stepX, execY, 4, 0, 2 * Math.PI);
             this.ctx.fill();
             
             this.ctx.fillStyle = this.colors.text;
-            this.ctx.font = 'bold 9px Inter'; // Reduced from 10px to 9px
+            this.ctx.font = 'bold 9px Inter';
             this.ctx.textAlign = 'center';
-            this.ctx.fillText(step, stepX, execY - 12); // Reduced from -15 to -12
+            this.ctx.fillText(step, stepX, execY - 12);
         });
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = 'bold 10px Inter'; // Reduced from 12px to 10px
+        this.ctx.font = 'bold 10px Inter';
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`${data.name} executing...`, execX, execY - 25); // Reduced from -35 to -25
+        this.ctx.fillText(`${data.name} executing...`, execX, execY - 25);
         
-        // Add additional execution details - smaller to prevent overlap
+        // Add additional execution details with proper spacing
         this.ctx.fillStyle = data.color + '20';
-        this.ctx.fillRect(execX, execY + 10, 200, 18); // Reduced size
+        this.ctx.fillRect(execX, execY + 10, 200, 18);
         this.ctx.strokeStyle = data.color;
         this.ctx.lineWidth = 1;
-        this.ctx.strokeRect(execX, execY + 10, 200, 18); // Reduced size
+        this.ctx.strokeRect(execX, execY + 10, 200, 18);
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = 'bold 8px Inter'; // Reduced from 9px to 8px
+        this.ctx.font = 'bold 8px Inter';
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`Process ${data.pid} memory access pattern:`, execX + 4, execY + 22); // Adjusted positioning
-        this.ctx.fillText(`• Stack: 2-3 pages • Heap: 4-6 pages • Code: 1-2 pages`, execX + 4, execY + 30); // Adjusted positioning
+        this.ctx.fillText(`Process ${data.pid} memory access pattern:`, execX + 4, execY + 22);
+        this.ctx.fillText(`• Stack: 2-3 pages • Heap: 4-6 pages • Code: 1-2 pages`, execX + 4, execY + 30);
     }
     
     drawMessage(text, x, y, color) {
@@ -616,8 +621,8 @@ class MultiProcessAnimationController {
             console.log('Progress: Step', this.currentStep, 'of', this.totalSteps);
             this.executeAnimation(animation);
             
-            // Show progress - using properly tracked values
-            this.drawMessage(`Step ${this.currentStep}/${this.totalSteps}`, this.canvas.width / 2, this.canvas.height - 70, this.colors.info);
+            // Show progress - positioned to avoid overlapping with other elements
+            this.drawMessage(`Step ${this.currentStep}/${this.totalSteps}`, this.canvas.width / 2, this.canvas.height - 90, this.colors.info);
             
             // Schedule next step
             console.log('Scheduling next step in', this.animationState.animationSpeed, 'ms');
@@ -635,7 +640,7 @@ class MultiProcessAnimationController {
                     console.log('Animation stopped, paused, or queue empty');
                     if (this.animationQueue.length === 0) {
                         this.animationState.isPlaying = false;
-                        this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+                        this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 70, this.colors.success);
                     }
                 }
             }, this.animationState.animationSpeed);
@@ -643,7 +648,7 @@ class MultiProcessAnimationController {
             console.log('Animation complete or stopped');
             console.log('Final queue length:', this.animationQueue.length);
             this.animationState.isPlaying = false;
-            this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+            this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 70, this.colors.success);
         }
     }
     
