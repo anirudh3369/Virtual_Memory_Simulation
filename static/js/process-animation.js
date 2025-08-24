@@ -25,21 +25,21 @@ class MultiProcessAnimationController {
             currentStep: 0,
             isPlaying: false,
             isPaused: false,
-            animationSpeed: 2000,
+            animationSpeed: 1000, // Reduced from 2000ms to 1000ms for faster animation
             lastStepTime: 0
         };
         
         this.layout = {
             width: canvas.width,
             height: canvas.height,
-            margin: 30,
-            processArea: { x: 30, y: 30, width: 280, height: 200 },
-            virtualMemoryArea: { x: 340, y: 30, width: 280, height: 200 },
-            physicalMemoryArea: { x: 650, y: 30, width: 280, height: 200 },
-            allocationTimeline: { x: 30, y: 260, width: 900, height: 120 },
-            executionArea: { x: 30, y: 400, width: 900, height: 150 },
-            statsArea: { x: 30, y: 570, width: 900, height: 120 },
-            pageTableArea: { x: 30, y: 710, width: 900, height: 80 }
+            margin: 50,
+            processArea: { x: 50, y: 50, width: 320, height: 240 },
+            virtualMemoryArea: { x: 420, y: 50, width: 320, height: 240 },
+            physicalMemoryArea: { x: 790, y: 50, width: 320, height: 240 },
+            allocationTimeline: { x: 50, y: 320, width: 1020, height: 100 },
+            executionArea: { x: 50, y: 450, width: 1020, height: 180 },
+            statsArea: { x: 50, y: 660, width: 1020, height: 220 },
+            pageTableArea: { x: 50, y: 910, width: 1020, height: 120 }
         };
         
         this.colors = {
@@ -57,6 +57,7 @@ class MultiProcessAnimationController {
             success: '#48bb78',
             warning: '#ed8936',
             error: '#f56565',
+            info: '#4299e1',
             process1: '#667eea',
             process2: '#764ba2',
             process3: '#48bb78',
@@ -89,6 +90,11 @@ class MultiProcessAnimationController {
             this.drawTestPattern(); // Add a test pattern to verify canvas works
             this.prepareAnimationSequence();
             console.log('Animation initialization complete');
+            
+            // Force a redraw to make sure everything is visible
+            this.drawStaticLayout();
+            this.drawTestPattern();
+            
         } catch (error) {
             console.error('Error in initializeAnimation:', error);
         }
@@ -124,9 +130,9 @@ class MultiProcessAnimationController {
         this.ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = 'bold 14px Inter';
+        this.ctx.font = 'bold 16px Inter';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText(label, bounds.x + bounds.width / 2, bounds.y + 20);
+        this.ctx.fillText(label, bounds.x + bounds.width / 2, bounds.y + 25);
     }
     
     drawConnections() {
@@ -177,7 +183,7 @@ class MultiProcessAnimationController {
         this.ctx.fillStyle = this.colors.text;
         this.ctx.font = '12px Inter';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 10);
+        this.ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 25);
     }
     
     drawInitialMemoryState() {
@@ -188,11 +194,11 @@ class MultiProcessAnimationController {
     drawPhysicalMemoryState() {
         const area = this.layout.physicalMemoryArea;
         const startX = area.x + 20;
-        const startY = area.y + 40;
-        const pageSize = 6;
-        const pagesPerRow = 15;
+        const startY = area.y + 70; // Increased from 60 to 70 to give more space from title
+        const pageSize = 6; // Reduced from 8 to 6 to fit more pages
+        const pagesPerRow = 25; // Increased from 20 to 25 to fit more pages per row
         
-        for (let i = 0; i < 60; i++) {
+        for (let i = 0; i < 100; i++) {
             const row = Math.floor(i / pagesPerRow);
             const col = i % pagesPerRow;
             const x = startX + (col * (pageSize + 1));
@@ -206,26 +212,30 @@ class MultiProcessAnimationController {
         }
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '10px Inter';
+        this.ctx.font = 'bold 12px Inter'; // Reduced from 14px to 12px
         this.ctx.textAlign = 'left';
-        this.ctx.fillText('Physical Memory: 1024 pages (4MB)', startX, startY - 5);
-        this.ctx.fillText('Page Size: 4KB', startX, startY + 80);
+        this.ctx.fillText('Physical Memory: 1024 pages (4MB)', startX, startY - 30); // Moved from -25 to -30
+        this.ctx.fillText('Page Size: 4KB', startX, startY + 100); // Moved from 120 to 100
     }
     
     drawMemoryStatistics() {
         const area = this.layout.statsArea;
         const startX = area.x + 20;
-        const startY = area.y + 40;
+        const startY = area.y + 25;
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '12px Inter';
+        this.ctx.font = 'bold 14px Inter'; // Reduced from 16px to 14px
         this.ctx.textAlign = 'left';
         
         this.ctx.fillText('Memory Statistics:', startX, startY);
-        this.ctx.fillText('• Total Physical Memory: 4MB (1024 pages)', startX, startY + 20);
-        this.ctx.fillText('• Page Size: 4KB', startX, startY + 35);
-        this.ctx.fillText('• Virtual Address Space: 4GB per process', startX, startY + 50);
-        this.ctx.fillText('• TLB Size: 16 entries', startX, startY + 65);
+        this.ctx.fillText('•   Total Physical Memory: 4MB (1024 pages)', startX, startY + 75); // Reduced spacing
+        this.ctx.fillText('• Page Size: 4KB', startX, startY + 45); // Reduced spacing
+        this.ctx.fillText('• Virtual Address Space: 4GB per process', startX, startY + 65); // Reduced spacing
+        this.ctx.fillText('• TLB Size: 16 entries', startX, startY + 85); // Reduced spacing
+        this.ctx.fillText('• Memory Management: Paging with TLB optimization', startX, startY + 105); // Reduced spacing
+        this.ctx.fillText('• Process Isolation: Virtual memory protection', startX, startY + 125); // Reduced spacing
+        this.ctx.fillText('• Page Replacement: LRU algorithm', startX, startY + 145); // Reduced spacing
+        this.ctx.fillText('• Memory Fragmentation: External fragmentation minimized', startX, startY + 165); // Reduced spacing
     }
     
     prepareAnimationSequence() {
@@ -262,7 +272,7 @@ class MultiProcessAnimationController {
                     name: process.name,
                     color: color,
                     x: this.layout.processArea.x + 20,
-                    y: this.layout.processArea.y + 40 + (index * 50),
+                    y: this.layout.processArea.y + 50 + (index * 60),
                     memoryUsage: process.memory_usage
                 }
             });
@@ -285,7 +295,7 @@ class MultiProcessAnimationController {
                         pages: process.memory_usage,
                         color: color,
                         x: this.layout.virtualMemoryArea.x + 20,
-                        y: this.layout.virtualMemoryArea.y + 40 + (index * 40)
+                        y: this.layout.virtualMemoryArea.y + 50 + (index * 50)
                     }
                 });
                 
@@ -309,23 +319,37 @@ class MultiProcessAnimationController {
             const process = processData.process;
             const color = this.processColors[index % this.processColors.length];
             
+            // Arrange in 2 columns: even indices in left column, odd indices in right column
+            const column = index % 2;
+            const row = Math.floor(index / 2);
+            
+            const x = this.layout.executionArea.x + 20 + (column * 520); // 520px spacing between columns
+            const y = this.layout.executionArea.y + 50 + (row * 80); // Increased spacing from 50 to 80
+            
             this.animationQueue.push({
                 type: 'execute_process_detailed',
                 data: {
                     pid: process.pid,
                     name: process.name,
                     color: color,
-                    x: this.layout.executionArea.x + 20,
-                    y: this.layout.executionArea.y + 30 + (index * 30)
+                    x: x,
+                    y: y
                 }
             });
         });
     }
     
     setupAnimationLoop() {
+        console.log('Setting up animation loop...');
         const animate = (timestamp) => {
+            // Initialize lastStepTime if it's 0 (first run)
+            if (this.animationState.lastStepTime === 0) {
+                this.animationState.lastStepTime = timestamp;
+            }
+            
             if (this.animationState.isPlaying && !this.animationState.isPaused) {
                 if (timestamp - this.animationState.lastStepTime >= this.animationState.animationSpeed) {
+                    console.log('Executing animation step at timestamp:', timestamp);
                     this.nextStep();
                     this.animationState.lastStepTime = timestamp;
                 }
@@ -337,6 +361,7 @@ class MultiProcessAnimationController {
         };
         
         this.animationLoop = animate;
+        console.log('Animation loop setup complete');
     }
     
     nextStep() {
@@ -345,9 +370,22 @@ class MultiProcessAnimationController {
             const animation = this.animationQueue.shift();
             console.log('Executing animation:', animation.type);
             this.executeAnimation(animation);
+            
+            // Show progress
+            const totalSteps = this.animationQueue.length + 1; // +1 for current step
+            const currentStep = totalSteps - this.animationQueue.length;
+            this.drawMessage(`Step ${currentStep}/${totalSteps}`, this.canvas.width / 2, this.canvas.height - 70, this.colors.info);
+            
+            // If this was the last step, stop the animation
+            if (this.animationQueue.length === 0) {
+                console.log('Animation queue empty, stopping animation');
+                this.animationState.isPlaying = false;
+                this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+            }
         } else {
             console.log('Animation queue empty, stopping animation');
             this.animationState.isPlaying = false;
+            this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
         }
     }
     
@@ -380,12 +418,13 @@ class MultiProcessAnimationController {
         this.ctx.strokeRect(data.x, data.y, 200, 40);
         
         this.ctx.fillStyle = 'white';
-        this.ctx.font = 'bold 11px Inter';
+        this.ctx.font = 'bold 13px Inter';
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`PID: ${data.pid} - ${data.name}`, data.x + 5, data.y + 15);
-        this.ctx.fillText(`Memory: ${data.memoryUsage} pages (${data.memoryUsage * 4}KB)`, data.x + 5, data.y + 30);
+        this.ctx.fillText(`PID: ${data.pid} - ${data.name}`, data.x + 8, data.y + 18);
+        this.ctx.fillText(`Memory: ${data.memoryUsage} pages (${data.memoryUsage * 4}KB)`, data.x + 8, data.y + 35);
         
-        this.drawMessage(`Created Process ${data.pid} with ${data.memoryUsage * 4}KB virtual memory`, data.x + 100, data.y - 5, this.colors.success);
+        // Move the message to avoid overlapping with the Virtual Memory area
+        this.drawMessage(`Created Process ${data.pid}`, data.x + 100, data.y - 15, this.colors.success);
     }
     
     animateVirtualMemoryAllocationDetailed(data) {
@@ -423,42 +462,46 @@ class MultiProcessAnimationController {
         this.ctx.fillRect(currentX, vmY + 5, dataSeg * 2, 25);
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '8px Inter';
+        this.ctx.font = 'bold 10px Inter';
         this.ctx.textAlign = 'center';
-        this.ctx.fillText('S', vmX + 5 + (stack * 1), vmY + 20);
-        this.ctx.fillText('H', vmX + 5 + (stack * 2) + 2 + (heap * 1), vmY + 20);
-        this.ctx.fillText('C', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 1), vmY + 20);
-        this.ctx.fillText('D', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 2) + 2 + (dataSeg * 1), vmY + 20);
+        this.ctx.fillText('S', vmX + 5 + (stack * 1), vmY + 22);
+        this.ctx.fillText('H', vmX + 5 + (stack * 2) + 2 + (heap * 1), vmY + 22);
+        this.ctx.fillText('C', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 1), vmY + 22);
+        this.ctx.fillText('D', vmX + 5 + (stack * 2) + 2 + (heap * 2) + 2 + (code * 2) + 2 + (dataSeg * 1), vmY + 22);
         
-        this.drawMessage(`VM: ${data.pages} pages (Stack: ${stack}, Heap: ${heap}, Code: ${code}, Data: ${dataSeg})`, vmX + 90, vmY - 5, this.colors.success);
+        // Move the message to avoid overlapping
+        this.drawMessage(`VM: ${data.pages} pages`, vmX + 90, vmY - 15, this.colors.success);
     }
     
     animatePhysicalMemoryAllocationDetailed(data) {
         const area = this.layout.physicalMemoryArea;
         const startX = area.x + 20;
-        const startY = area.y + 40;
-        const pageSize = 6;
-        const pagesPerRow = 15;
+        const startY = area.y + 70; // Match the drawPhysicalMemoryState
+        const pageSize = 6; // Match the drawPhysicalMemoryState
+        const pagesPerRow = 25; // Match the drawPhysicalMemoryState
         
-        // Allocate pages in scattered pattern
+        // Allocate pages in scattered pattern but ensure they stay within bounds
         for (let i = 0; i < data.pages; i++) {
-            const pageNum = Math.floor(Math.random() * 60);
+            const pageNum = Math.floor(Math.random() * 100); // Keep within 100 pages
             const row = Math.floor(pageNum / pagesPerRow);
             const col = pageNum % pagesPerRow;
             const x = startX + (col * (pageSize + 1));
             const y = startY + (row * (pageSize + 1));
             
-            this.ctx.fillStyle = data.color;
-            this.ctx.fillRect(x, y, pageSize, pageSize);
-            this.ctx.strokeStyle = this.colors.border;
-            this.ctx.lineWidth = 1;
-            this.ctx.strokeRect(x, y, pageSize, pageSize);
+            // Ensure the page doesn't go outside the area bounds
+            if (x + pageSize <= area.x + area.width - 20 && y + pageSize <= area.y + area.height - 20) {
+                this.ctx.fillStyle = data.color;
+                this.ctx.fillRect(x, y, pageSize, pageSize);
+                this.ctx.strokeStyle = this.colors.border;
+                this.ctx.lineWidth = 1;
+                this.ctx.strokeRect(x, y, pageSize, pageSize);
+            }
         }
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '10px Inter';
+        this.ctx.font = '12px Inter'; // Reduced from 12px to match
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`PM: ${data.pages} pages allocated (scattered)`, startX, startY - 5);
+        this.ctx.fillText(`PM: ${data.pages} pages allocated`, startX, startY - 35); // Moved up to avoid overlap
     }
     
     animateProcessExecutionDetailed(data) {
@@ -466,65 +509,164 @@ class MultiProcessAnimationController {
         const execY = data.y;
         
         this.ctx.strokeStyle = data.color;
-        this.ctx.lineWidth = 3;
+        this.ctx.lineWidth = 2; // Reduced from 3 to 2
         this.ctx.beginPath();
         this.ctx.moveTo(execX, execY);
-        this.ctx.lineTo(execX + 300, execY);
+        this.ctx.lineTo(execX + 200, execY); // Reduced from 220 to 200
         this.ctx.stroke();
         
         const steps = ['Start', 'Memory Access', 'TLB Lookup', 'Page Walk', 'Physical Access'];
         steps.forEach((step, index) => {
-            const stepX = execX + (index * 60);
+            const stepX = execX + (index * 40); // Reduced from 44 to 40
             this.ctx.fillStyle = data.color;
             this.ctx.beginPath();
-            this.ctx.arc(stepX, execY, 4, 0, 2 * Math.PI);
+            this.ctx.arc(stepX, execY, 4, 0, 2 * Math.PI); // Reduced from 5 to 4
             this.ctx.fill();
             
             this.ctx.fillStyle = this.colors.text;
-            this.ctx.font = '8px Inter';
+            this.ctx.font = 'bold 9px Inter'; // Reduced from 10px to 9px
             this.ctx.textAlign = 'center';
-            this.ctx.fillText(step, stepX, execY - 8);
+            this.ctx.fillText(step, stepX, execY - 12); // Reduced from -15 to -12
         });
         
         this.ctx.fillStyle = this.colors.text;
-        this.ctx.font = '10px Inter';
+        this.ctx.font = 'bold 10px Inter'; // Reduced from 12px to 10px
         this.ctx.textAlign = 'left';
-        this.ctx.fillText(`${data.name} executing...`, execX, execY - 20);
+        this.ctx.fillText(`${data.name} executing...`, execX, execY - 25); // Reduced from -35 to -25
+        
+        // Add additional execution details - smaller to prevent overlap
+        this.ctx.fillStyle = data.color + '20';
+        this.ctx.fillRect(execX, execY + 10, 200, 18); // Reduced size
+        this.ctx.strokeStyle = data.color;
+        this.ctx.lineWidth = 1;
+        this.ctx.strokeRect(execX, execY + 10, 200, 18); // Reduced size
+        
+        this.ctx.fillStyle = this.colors.text;
+        this.ctx.font = 'bold 8px Inter'; // Reduced from 9px to 8px
+        this.ctx.textAlign = 'left';
+        this.ctx.fillText(`Process ${data.pid} memory access pattern:`, execX + 4, execY + 22); // Adjusted positioning
+        this.ctx.fillText(`• Stack: 2-3 pages • Heap: 4-6 pages • Code: 1-2 pages`, execX + 4, execY + 30); // Adjusted positioning
     }
     
     drawMessage(text, x, y, color) {
         this.ctx.fillStyle = color;
-        this.ctx.font = 'bold 12px Inter';
+        this.ctx.font = 'bold 14px Inter';
         this.ctx.textAlign = 'center';
         this.ctx.fillText(text, x, y);
     }
     
     play() {
-        console.log('Animation play() called');
+        console.log('=== PLAY METHOD CALLED ===');
         console.log('Current animation state:', this.animationState);
         console.log('Animation queue length:', this.animationQueue.length);
+        console.log('Canvas:', this.canvas);
+        console.log('Context:', this.ctx);
         
         try {
+            // Always recreate the animation sequence when playing
+            console.log('Recreating animation sequence...');
+            this.prepareAnimationSequence();
+            console.log('Animation sequence prepared, queue length:', this.animationQueue.length);
+            
+            // Store the total number of steps for progress tracking
+            this.totalSteps = this.animationQueue.length;
+            this.currentStep = 0;
+            
+            // Reset animation state
             this.animationState.isPlaying = true;
             this.animationState.isPaused = false;
-            this.animationState.lastStepTime = performance.now();
-            console.log('Starting animation loop...');
+            this.animationState.lastStepTime = 0;
+            this.animationState.currentStep = 0;
             
-            // Start the animation loop
-            if (this.animationLoop) {
-                requestAnimationFrame(this.animationLoop);
-                console.log('Animation loop started successfully');
-            } else {
-                console.error('Animation loop not available');
-            }
+            console.log('Animation state reset, isPlaying:', this.animationState.isPlaying);
+            console.log('Starting animation with', this.animationQueue.length, 'steps...');
+            console.log('Total steps for progress tracking:', this.totalSteps);
+            
+            // Clear any existing messages and redraw
+            this.clearCanvas();
+            this.drawStaticLayout();
+            
+            // Show playing indicator - moved up to avoid overlapping
+            this.drawMessage('Animation Playing...', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+            
+            // Use the simpler manual step execution instead of requestAnimationFrame
+            console.log('Using manual step execution for reliability');
+            console.log('About to call executeNextStep...');
+            this.executeNextStep();
+            console.log('executeNextStep called successfully');
+            
+            console.log('=== PLAY METHOD COMPLETED ===');
+            
         } catch (error) {
             console.error('Error in play() method:', error);
+            console.error('Error stack:', error.stack);
+        }
+    }
+    
+    executeNextStep() {
+        console.log('executeNextStep called, queue length:', this.animationQueue.length);
+        console.log('Animation state - isPlaying:', this.animationState.isPlaying, 'isPaused:', this.animationState.isPaused);
+        
+        // Check if we should continue
+        if (this.animationQueue.length > 0 && this.animationState.isPlaying && !this.animationState.isPaused) {
+            const animation = this.animationQueue.shift();
+            this.currentStep++; // Increment the current step
+            
+            console.log('Executing animation step manually:', animation.type);
+            console.log('Progress: Step', this.currentStep, 'of', this.totalSteps);
+            this.executeAnimation(animation);
+            
+            // Show progress - using properly tracked values
+            this.drawMessage(`Step ${this.currentStep}/${this.totalSteps}`, this.canvas.width / 2, this.canvas.height - 70, this.colors.info);
+            
+            // Schedule next step
+            console.log('Scheduling next step in', this.animationState.animationSpeed, 'ms');
+            console.log('Queue length after step:', this.animationQueue.length);
+            
+            setTimeout(() => {
+                console.log('Timeout callback - checking if should continue...');
+                console.log('isPlaying:', this.animationState.isPlaying, 'isPaused:', this.animationState.isPaused);
+                console.log('Queue length in timeout:', this.animationQueue.length);
+                
+                if (this.animationState.isPlaying && !this.animationState.isPaused && this.animationQueue.length > 0) {
+                    console.log('Continuing animation...');
+                    this.executeNextStep();
+                } else {
+                    console.log('Animation stopped, paused, or queue empty');
+                    if (this.animationQueue.length === 0) {
+                        this.animationState.isPlaying = false;
+                        this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+                    }
+                }
+            }, this.animationState.animationSpeed);
+        } else {
+            console.log('Animation complete or stopped');
+            console.log('Final queue length:', this.animationQueue.length);
+            this.animationState.isPlaying = false;
+            this.drawMessage('Animation Complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.success);
+        }
+    }
+    
+    // Force execute one step for testing
+    forceStep() {
+        console.log('Force step called');
+        if (this.animationQueue.length > 0) {
+            const animation = this.animationQueue.shift();
+            console.log('Force executing animation:', animation.type);
+            this.executeAnimation(animation);
+            return true;
+        } else {
+            console.log('No steps to force execute');
+            return false;
         }
     }
     
     pause() {
         console.log('Animation pause() called');
         this.animationState.isPaused = true;
+        
+        // Show pause indicator
+        this.drawMessage('Animation Paused', this.canvas.width / 2, this.canvas.height - 50, this.colors.warning);
     }
     
     stop() {
@@ -532,22 +674,47 @@ class MultiProcessAnimationController {
         this.animationState.isPlaying = false;
         this.animationState.isPaused = false;
         this.animationState.currentStep = 0;
-        this.initializeAnimation();
+        
+        // Show stop indicator
+        this.drawMessage('Animation Stopped', this.canvas.width / 2, this.canvas.height - 50, this.colors.error);
+        
+        // Reset to initial state
+        setTimeout(() => {
+            this.initializeAnimation();
+        }, 1000);
     }
     
     reset() {
         console.log('Animation reset() called');
-        this.stop();
+        this.animationState.isPlaying = false;
+        this.animationState.isPaused = false;
+        this.animationState.currentStep = 0;
+        
+        // Clear the animation queue and recreate it
+        this.animationQueue = [];
+        this.prepareAnimationSequence();
+        
+        // Reset the canvas
         this.initializeAnimation();
+        
+        console.log('Animation reset complete with', this.animationQueue.length, 'steps');
     }
     
     step() {
         console.log('Animation step() called');
+        
+        // If no animation steps, recreate them
+        if (this.animationQueue.length === 0) {
+            console.log('No animation steps, recreating animation sequence...');
+            this.prepareAnimationSequence();
+        }
+        
         if (this.animationQueue.length > 0) {
             console.log('Executing next animation step...');
             this.nextStep();
         } else {
             console.log('No animation steps remaining');
+            this.drawMessage('No more steps - animation complete!', this.canvas.width / 2, this.canvas.height - 50, this.colors.warning);
         }
     }
     
@@ -563,6 +730,26 @@ class MultiProcessAnimationController {
         console.log('Resetting animation with new data...');
         this.reset();
     }
+    
+    getStatus() {
+        return {
+            isPlaying: this.animationState.isPlaying,
+            isPaused: this.animationState.isPaused,
+            queueLength: this.animationQueue.length,
+            currentStep: this.animationState.currentStep,
+            animationSpeed: this.animationState.animationSpeed
+        };
+    }
+    
+    debugStatus() {
+        console.log('=== Animation Status ===');
+        console.log('State:', this.animationState);
+        console.log('Queue length:', this.animationQueue.length);
+        console.log('Queue contents:', this.animationQueue);
+        console.log('Canvas:', this.canvas);
+        console.log('Context:', this.ctx);
+        console.log('=======================');
+    }
 
     drawTestPattern() {
         console.log('Drawing test pattern...');
@@ -577,14 +764,61 @@ class MultiProcessAnimationController {
             this.ctx.fillStyle = '#0000ff';
             this.ctx.fillRect(130, 10, 50, 50);
             
-            this.ctx.fillStyle = this.colors.text;
-            this.ctx.font = 'bold 16px Arial';
-            this.ctx.textAlign = 'left';
-            this.ctx.fillText('Canvas Test - Animation Ready!', 10, 80);
-            
             console.log('Test pattern drawn successfully');
         } catch (error) {
             console.error('Error drawing test pattern:', error);
         }
+    }
+
+    // Simple test animation to verify the system works
+    testSimpleAnimation() {
+        console.log('Testing simple animation...');
+        
+        // Create a simple test animation
+        this.animationQueue = [
+            {
+                type: 'message',
+                data: { text: 'Test Step 1', x: this.canvas.width / 2, y: this.canvas.height / 2 - 40 }
+            },
+            {
+                type: 'message',
+                data: { text: 'Test Step 2', x: this.canvas.width / 2, y: this.canvas.height / 2 }
+            },
+            {
+                type: 'message',
+                data: { text: 'Test Step 3', x: this.canvas.width / 2, y: this.canvas.height / 2 + 40 }
+            }
+        ];
+        
+        console.log('Test animation queue created with', this.animationQueue.length, 'steps');
+        
+        // Start the test animation
+        this.animationState.isPlaying = true;
+        this.animationState.isPaused = false;
+        console.log('Starting test animation...');
+        this.executeNextStep();
+        console.log('Test animation started');
+    }
+    
+    // Test the actual play method
+    testPlayMethod() {
+        console.log('=== TESTING PLAY METHOD ===');
+        console.log('Current state before test:', this.getStatus());
+        
+        // Simulate what the play button does
+        this.prepareAnimationSequence();
+        console.log('Animation sequence prepared, queue length:', this.animationQueue.length);
+        
+        // Store total steps for progress tracking
+        this.totalSteps = this.animationQueue.length;
+        this.currentStep = 0;
+        
+        this.animationState.isPlaying = true;
+        this.animationState.isPaused = false;
+        console.log('Animation state set, isPlaying:', this.animationState.isPlaying);
+        console.log('Total steps for progress tracking:', this.totalSteps);
+        
+        this.executeNextStep();
+        console.log('executeNextStep called, final state:', this.getStatus());
     }
 }

@@ -56,24 +56,24 @@ class ProcessManager {
             animationControls.innerHTML = `
                 <h3>Multi-Process Memory Animation</h3>
                 <div class="animation-buttons">
-                    <button id="play-animation" class="btn btn-primary">
-                        <i class="fas fa-play"></i> Play Animation
+                    <button id="play-animation" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+                        <i class="fas fa-play"></i> Play
                     </button>
-                    <button id="pause-animation" class="btn btn-secondary">
+                    <button id="pause-animation" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
                         <i class="fas fa-pause"></i> Pause
                     </button>
-                    <button id="stop-animation" class="btn btn-secondary">
+                    <button id="stop-animation" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
                         <i class="fas fa-stop"></i> Stop
                     </button>
-                    <button id="step-animation" class="btn btn-secondary">
+                    <button id="step-animation" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
                         <i class="fas fa-step-forward"></i> Step
                     </button>
-                    <button id="reset-animation" class="btn btn-secondary">
+                    <button id="reset-animation" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
                         <i class="fas fa-redo"></i> Reset
                     </button>
                 </div>
                 <div class="animation-canvas-container">
-                    <canvas id="multi-process-canvas" width="1200" height="800"></canvas>
+                    <canvas id="multi-process-canvas" width="1400" height="900" style="border: 2px solid #333; background: #f8fafc;"></canvas>
                 </div>
             `;
             
@@ -118,8 +118,41 @@ class ProcessManager {
             const canvas = document.getElementById('multi-process-canvas');
             if (canvas) {
                 console.log('Canvas found, initializing animation controller...');
-                this.animationController = new MultiProcessAnimationController(canvas, { processes: {}, physical_memory: {} });
-                console.log('Animation controller initialized successfully');
+                
+                // Create sample process data for testing animation
+                const sampleProcessData = {
+                    processes: {
+                        1: {
+                            process: {
+                                pid: 1,
+                                name: "Sample Process 1",
+                                memory_usage: 8
+                            }
+                        },
+                        2: {
+                            process: {
+                                pid: 2,
+                                name: "Sample Process 2", 
+                                memory_usage: 12
+                            }
+                        },
+                        3: {
+                            process: {
+                                pid: 3,
+                                name: "Sample Process 3",
+                                memory_usage: 6
+                            }
+                        }
+                    },
+                    physical_memory: {
+                        total_pages: 1024,
+                        free_pages: 998,
+                        allocated_pages: 26
+                    }
+                };
+                
+                this.animationController = new MultiProcessAnimationController(canvas, sampleProcessData);
+                console.log('Animation controller initialized successfully with sample data');
             } else {
                 console.error('Multi-process canvas not found - animation controls may not be set up properly');
             }
@@ -387,12 +420,19 @@ class ProcessManager {
 
     // Animation control methods
     playAnimation() {
-        console.log('playAnimation called, animationController:', this.animationController);
+        console.log('Play animation button clicked');
         if (this.animationController) {
             console.log('Starting animation...');
+            console.log('Before play - Status:', this.animationController.getStatus());
             this.animationController.play();
+            console.log('After play - Status:', this.animationController.getStatus());
+            
+            // Check if animation started
+            setTimeout(() => {
+                console.log('After 100ms - Status:', this.animationController.getStatus());
+            }, 100);
         } else {
-            console.error('Animation controller not available');
+            console.error('No animation controller available');
         }
     }
 
@@ -421,6 +461,123 @@ class ProcessManager {
         console.log('resetAnimation called');
         if (this.animationController) {
             this.animationController.reset();
+        }
+    }
+    
+    testAnimation() {
+        console.log('Test animation button clicked');
+        console.log('Animation controller:', this.animationController);
+        
+        if (this.animationController) {
+            console.log('Testing animation controller methods...');
+            
+            // Show current status
+            const status = this.animationController.getStatus();
+            console.log('Current animation status:', status);
+            
+            // Test basic functionality
+            try {
+                this.animationController.drawTestPattern();
+                console.log('Test pattern drawn successfully');
+                
+                // Force a redraw
+                this.animationController.clearCanvas();
+                this.animationController.drawStaticLayout();
+                this.animationController.drawTestPattern();
+                
+                // Show status on canvas
+                this.animationController.drawMessage(
+                    `Status: Playing=${status.isPlaying}, Queue=${status.queueLength}`, 
+                    this.animationController.canvas.width / 2, 
+                    this.animationController.canvas.height - 60, 
+                    this.animationController.colors.info
+                );
+                
+                // Test if we can execute a step
+                if (status.queueLength > 0) {
+                    console.log('Testing step execution...');
+                    const stepExecuted = this.animationController.forceStep();
+                    if (stepExecuted) {
+                        this.animationController.drawMessage(
+                            'Step executed successfully!', 
+                            this.animationController.canvas.width / 2, 
+                            this.animationController.canvas.height - 80, 
+                            this.animationController.colors.success
+                        );
+                    }
+                }
+                
+                console.log('Test completed successfully');
+            } catch (error) {
+                console.error('Error during test:', error);
+            }
+        } else {
+            console.error('No animation controller available');
+        }
+    }
+
+    simpleTestAnimation() {
+        console.log('Simple test animation button clicked');
+        console.log('Animation controller:', this.animationController);
+        
+        if (this.animationController) {
+            console.log('Performing a simple test...');
+            try {
+                // Clear any previous drawings
+                this.animationController.clearCanvas();
+                
+                // Draw a simple static layout
+                this.animationController.drawStaticLayout();
+                
+                // Draw a message
+                this.animationController.drawMessage(
+                    'Simple Test: Static Layout Drawn',
+                    this.animationController.canvas.width / 2,
+                    this.animationController.canvas.height / 2,
+                    this.animationController.colors.info
+                );
+                
+                // Test the simple animation
+                this.animationController.testSimpleAnimation();
+                
+                console.log('Simple test completed successfully');
+            } catch (error) {
+                console.error('Error during simple test:', error);
+            }
+        } else {
+            console.error('No animation controller available for simple test');
+        }
+    }
+    
+    testPlayMethod() {
+        console.log('Test play method button clicked');
+        console.log('Animation controller:', this.animationController);
+        
+        if (this.animationController) {
+            console.log('Testing play method directly...');
+            try {
+                // Test the play method directly
+                this.animationController.testPlayMethod();
+                console.log('Play method test completed');
+            } catch (error) {
+                console.error('Error during play method test:', error);
+            }
+        } else {
+            console.error('No animation controller available for play method test');
+        }
+    }
+
+    debugAnimation() {
+        console.log('Debug animation button clicked');
+        console.log('Animation controller:', this.animationController);
+        
+        if (this.animationController) {
+            console.log('Opening debug console...');
+            // In a real application, you would open a modal or a dedicated debug UI
+            // For now, we'll just log to the console
+            this.animationController.debugStatus();
+        } else {
+            console.error('No animation controller available for debugging');
         }
     }
 
